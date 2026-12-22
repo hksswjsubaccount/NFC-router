@@ -1,7 +1,129 @@
+
 <!DOCTYPE html>
-<html>
-  <head>
-  </head>
-  <body>
-  </body>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LUCKY MUSIC BOX</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #171717;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      font-family: sans-serif;
+    }
+
+    .container {
+      text-align: center;
+    }
+
+    .lucky-block {
+      width: 180px;
+      height: 180px;
+      background: linear-gradient(135deg, #ffe34d, #e99b00);
+      border: 8px solid #111;
+      box-shadow:
+        inset 8px 8px #fff07a,
+        inset -8px -8px #a85c00,
+        0 12px 0 #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 110px;
+      font-weight: bold;
+      color: white;
+      text-shadow: 5px 5px #222;
+      animation: shake 0.12s infinite;
+      animation-play-state: paused;
+    }
+
+    .message {
+      color: #ffcf33;
+      margin-top: 35px;
+      font-size: 18px;
+      letter-spacing: 3px;
+    }
+
+    .shaking {
+      animation-play-state: running;
+    }
+
+    .exploding {
+      animation: explode 0.5s forwards;
+    }
+
+    @keyframes shake {
+      0%   { transform: translate(0, 0) rotate(0); }
+      25%  { transform: translate(-5px, 2px) rotate(-3deg); }
+      50%  { transform: translate(5px, -2px) rotate(3deg); }
+      75%  { transform: translate(-3px, -2px) rotate(-2deg); }
+      100% { transform: translate(0, 0) rotate(0); }
+    }
+
+    @keyframes explode {
+      0% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.5);
+        opacity: 0.8;
+      }
+      100% {
+        transform: scale(0);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="lucky-block" id="block">?</div>
+    <div class="message" id="message">LUCKY BLOCK</div>
+  </div>
+
+  <script>
+    const urls = [
+      "https://example.com",
+      "https://www.youtube.com",
+      "https://github.com"
+    ];
+
+    const block = document.getElementById("block");
+    const message = document.getElementById("message");
+
+    // 무작위 URL 선택
+    const randomURL = urls[
+      Math.floor(Math.random() * urls.length)
+    ];
+
+    // 잠시 기다린 후 흔들기
+    setTimeout(() => {
+      block.classList.add("shaking");
+      message.textContent = "OPENING...";
+    }, 1000);
+
+    // 폭발
+    setTimeout(() => {
+      block.classList.remove("shaking");
+      block.classList.add("exploding");
+      message.textContent = "LUCKY!";
+    }, 2500);
+
+    // 선택된 URL로 이동
+    setTimeout(() => {
+      window.location.href = randomURL;
+    }, 3100);
+  </script>
+</body>
 </html>
