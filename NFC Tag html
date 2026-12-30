@@ -1,346 +1,571 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LUCKY MUSIC BOX</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUCKY MUSIC BOX</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<style>
+* {
+  box-sizing: border-box;
+}
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      overflow: hidden;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-family: sans-serif;
-      background: radial-gradient(circle, #fffde0, #fff0a8, #f9dc79);
-    }
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow: hidden;
+  font-family: sans-serif;
+  background: radial-gradient(circle, #fffde0, #fff0a8, #f9dc79);
+}
 
-    .scene {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      overflow: hidden;
-      isolation: isolate;
-    }
+.scene {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+}
 
-    /* 회전하는 스포트라이트 */
-    .spotlight {
-      position: absolute;
-      width: 140vmax;
-      height: 140vmax;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      background: conic-gradient(
-        from 0deg,
-        transparent 0deg,
-        rgba(255,255,220,0.05) 25deg,
-        rgba(255,255,255,0.75) 45deg,
-        rgba(255,255,220,0.05) 65deg,
-        transparent 90deg,
-        transparent 180deg,
-        rgba(255,255,255,0.5) 225deg,
-        transparent 270deg
-      );
-      animation: spotlight-spin 6s linear infinite;
-      z-index: -1;
-      pointer-events: none;
-    }
+/* 럭키블럭 중심의 회전 라이트 */
+.spotlight {
+  position: absolute;
+  width: 140vmax;
+  height: 140vmax;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  transform-origin: center;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(255,255,220,0.05) 25deg,
+    rgba(255,255,255,0.75) 45deg,
+    rgba(255,255,220,0.05) 65deg,
+    transparent 90deg,
+    transparent 180deg,
+    rgba(255,255,255,0.5) 225deg,
+    transparent 270deg
+  );
+  animation: spotlight-spin 6s linear infinite;
+  z-index: -1;
+  pointer-events: none;
+}
 
-    @keyframes spotlight-spin {
-      from { rotate: 0deg; }
-      to { rotate: 360deg; }
-    }
+@keyframes spotlight-spin {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
 
-    .container {
-      position: relative;
-      text-align: center;
-      z-index: 2;
-    }
+/* 럭키블럭과 문구를 화면 중앙에 배치 */
+.container {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 2;
+}
 
-    /* 럭키블럭 */
-    .lucky-block {
-      width: clamp(230px, 55vw, 360px);
-      height: clamp(230px, 55vw, 360px);
-      padding: 0;
-      border: 12px solid #29200c;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #fff36b, #ffc21b 55%, #e99b00);
-      box-shadow:
-        inset 14px 14px #fff9a5,
-        inset -14px -14px #b66a00,
-        0 18px 0 #754300,
-        0 28px 45px rgba(100, 65, 0, 0.35);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: clamp(140px, 32vw, 240px);
-      font-weight: 900;
-      color: white;
-      text-shadow: 8px 8px #392b0d;
-      cursor: pointer;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
+.cube-stage {
+  width: 260px;
+  height: 260px;
+  perspective: 900px;
+  position: relative;
+  margin: auto;
+}
 
-    .lucky-block:focus-visible {
-      outline: 5px solid white;
-      outline-offset: 8px;
-    }
+.cube {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(-22deg) rotateY(0deg);
+  animation: cube-spin 7s linear infinite;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
 
-    /* 클릭 애니메이션 */
-    .lucky-block.hit {
-      animation: hit 0.25s ease;
-    }
+@keyframes cube-spin {
+  from {
+    transform: rotateX(-22deg) rotateY(0deg);
+  }
+  to {
+    transform: rotateX(-22deg) rotateY(360deg);
+  }
+}
 
-    @keyframes hit {
-      0% { transform: scale(1); }
-      35% { transform: scale(0.88) rotate(-5deg); }
-      70% { transform: scale(1.12) rotate(5deg); }
-      100% { transform: scale(1); }
-    }
+.cube.front-facing {
+  animation: none;
+  transform: rotateX(-8deg) rotateY(0deg);
+  transition: transform 0.55s cubic-bezier(.2,.8,.2,1);
+}
 
-    .message {
-      color: #8b5b00;
-      margin-top: 38px;
-      font-size: 20px;
-      font-weight: bold;
-      letter-spacing: 4px;
-      text-shadow: 0 1px white;
-    }
+.cube-body {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+}
 
-    /* 폭발 */
-    .lucky-block.exploding {
-      animation: mega-explode 0.6s ease-in forwards;
-      pointer-events: none;
-    }
+/* 큐브의 6개 면 */
+.face {
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  border: 7px solid #29200c;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  backface-visibility: hidden;
+}
 
-    @keyframes mega-explode {
-      0% {
-        transform: scale(1);
-        opacity: 1;
-      }
-      25% {
-        transform: scale(1.3);
-        opacity: 1;
-      }
-      65% {
-        transform: scale(5);
-        opacity: 1;
-      }
-      100% {
-        transform: scale(9);
-        opacity: 0;
-      }
-    }
+.front {
+  transform: translateZ(130px);
+  background: linear-gradient(135deg, #fff36b, #ffc21b 60%, #e99b00);
+  box-shadow:
+    inset 12px 12px #fff9a5,
+    inset -12px -12px #b66a00;
+  color: white;
+  font-size: 190px;
+  font-weight: 900;
+  text-shadow: 8px 8px #392b0d;
+}
 
-    /* 폭죽 파티클 */
-    .particles {
-      position: absolute;
-      inset: 0;
-      z-index: 5;
-      pointer-events: none;
-      overflow: hidden;
-    }
+.back {
+  transform: rotateY(180deg) translateZ(130px);
+  background: linear-gradient(135deg, #e9a900, #a96b00);
+}
 
-    .particle {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: var(--size);
-      height: calc(var(--size) * 1.5);
-      background: var(--color);
-      border-radius: var(--shape);
-      opacity: 0;
-      transform: translate(-50%, -50%);
-      animation: particle-fly 0.9s cubic-bezier(.12,.7,.25,1) forwards;
-    }
+.right {
+  transform: rotateY(90deg) translateZ(130px);
+  background: linear-gradient(135deg, #e9a900, #a96b00);
+}
 
-    @keyframes particle-fly {
-      0% {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
-      }
-      15% {
-        opacity: 1;
-      }
-      100% {
-        opacity: 0;
-        transform:
-          translate(-50%, -50%)
-          translate(var(--dx), var(--dy))
-          scale(0.2)
-          rotate(var(--rotation));
-      }
-    }
+.left {
+  transform: rotateY(-90deg) translateZ(130px);
+  background: linear-gradient(135deg, #ffd83d, #bd7900);
+}
 
-    @media (prefers-reduced-motion: reduce) {
-      .spotlight {
-        animation-duration: 40s;
-      }
-    }
-  </style>
+.top {
+  transform: rotateX(90deg) translateZ(130px);
+  background: linear-gradient(135deg, #fff9a5, #ffdc42);
+}
+
+.bottom {
+  transform: rotateX(-90deg) translateZ(130px);
+  background: linear-gradient(135deg, #a96b00, #704000);
+}
+
+/* 흰색으로 튀어나온 12개 모서리 막대 */
+.edge {
+  position: absolute;
+  background: linear-gradient(
+    90deg,
+    #bcbcbc,
+    #ffffff 35%,
+    #eeeeee 70%,
+    #999999
+  );
+  box-shadow:
+    0 0 5px rgba(255,255,255,0.9),
+    inset 1px 0 2px rgba(255,255,255,0.9);
+  border: 1px solid rgba(120,120,120,0.7);
+  pointer-events: none;
+}
+
+/* 앞뒤 세로 모서리 */
+.edge-v {
+  width: 11px;
+  height: 270px;
+  left: 50%;
+  top: 50%;
+}
+
+.v-fl {
+  transform: translate(-50%, -50%) translate3d(-125px, 0, 137px);
+}
+.v-fr {
+  transform: translate(-50%, -50%) translate3d(125px, 0, 137px);
+}
+.v-bl {
+  transform: translate(-50%, -50%) translate3d(-125px, 0, -137px);
+}
+.v-br {
+  transform: translate(-50%, -50%) translate3d(125px, 0, -137px);
+}
+
+/* 위아래 가로 모서리 */
+.edge-h {
+  width: 270px;
+  height: 11px;
+  left: 50%;
+  top: 50%;
+}
+
+.h-ft {
+  transform: translate(-50%, -50%) translate3d(0, -125px, 137px);
+}
+.h-fb {
+  transform: translate(-50%, -50%) translate3d(0, 125px, 137px);
+}
+.h-bt {
+  transform: translate(-50%, -50%) translate3d(0, -125px, -137px);
+}
+.h-bb {
+  transform: translate(-50%, -50%) translate3d(0, 125px, -137px);
+}
+
+/* 좌우 옆면의 가로 모서리 */
+.edge-side {
+  width: 270px;
+  height: 11px;
+  left: 50%;
+  top: 50%;
+}
+
+.s-rt {
+  transform: translate(-50%, -50%) rotateY(90deg)
+    translate3d(0, -125px, 137px);
+}
+.s-rb {
+  transform: translate(-50%, -50%) rotateY(90deg)
+    translate3d(0, 125px, 137px);
+}
+.s-lt {
+  transform: translate(-50%, -50%) rotateY(90deg)
+    translate3d(0, -125px, -137px);
+}
+.s-lb {
+  transform: translate(-50%, -50%) rotateY(90deg)
+    translate3d(0, 125px, -137px);
+}
+
+/* 클릭 흔들림 */
+.cube-body.shake1 {
+  animation: shake1 0.4s ease;
+}
+
+.cube-body.shake2 {
+  animation: shake2 0.45s ease;
+}
+
+@keyframes shake1 {
+  0%, 100% { transform: translateX(0) rotateZ(0); }
+  20% { transform: translateX(-12px) rotateZ(-5deg); }
+  40% { transform: translateX(12px) rotateZ(5deg); }
+  60% { transform: translateX(-8px) rotateZ(-3deg); }
+  80% { transform: translateX(8px) rotateZ(3deg); }
+}
+
+@keyframes shake2 {
+  0%, 100% { transform: translateX(0) rotateZ(0); }
+  15% { transform: translateX(-18px) rotateZ(-8deg); }
+  30% { transform: translateX(18px) rotateZ(8deg); }
+  45% { transform: translateX(-14px) rotateZ(-6deg); }
+  60% { transform: translateX(14px) rotateZ(6deg); }
+  75% { transform: translateX(-8px) rotateZ(-4deg); }
+}
+
+/* 빠른 진동 */
+.cube-body.rapid {
+  animation: rapid-shake 0.35s linear;
+}
+
+@keyframes rapid-shake {
+  0% { transform: translate(0, 0) rotate(0); }
+  10% { transform: translate(-12px, 5px) rotate(-8deg); }
+  20% { transform: translate(12px, -5px) rotate(8deg); }
+  30% { transform: translate(-15px, -5px) rotate(-10deg); }
+  40% { transform: translate(15px, 5px) rotate(10deg); }
+  50% { transform: translate(-18px, 0) rotate(-12deg); }
+  60% { transform: translate(18px, 0) rotate(12deg); }
+  70% { transform: translate(-12px, 5px) rotate(-8deg); }
+  80% { transform: translate(12px, -5px) rotate(8deg); }
+  90% { transform: translate(-6px, 0) rotate(-4deg); }
+  100% { transform: translate(0, 0) rotate(0); }
+}
+
+/* 폭발 */
+.cube-stage.exploding {
+  animation: cube-explode 0.5s ease-in forwards;
+  pointer-events: none;
+}
+
+@keyframes cube-explode {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  35% {
+    transform: scale(2.5);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(7);
+    opacity: 0;
+  }
+}
+
+/* TAP TO OPEN - 최상위 레이어 */
+.message {
+  position: relative;
+  z-index: 100;
+  color: rgba(255,255,255,0.82);
+  margin-top: 45px;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  text-shadow:
+    0 1px 4px rgba(255,255,255,0.9),
+    0 2px 8px rgba(125,80,0,0.35);
+  pointer-events: none;
+}
+
+/* 파티클 */
+.particles {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.particle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--size);
+  height: calc(var(--size) * 1.5);
+  background: var(--color);
+  border-radius: var(--shape);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  animation: particle-fly 0.6s ease-out forwards;
+  box-shadow: 0 0 8px var(--color);
+}
+
+@keyframes particle-fly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
+  }
+  15% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform:
+      translate(-50%, -50%)
+      translate(var(--dx), var(--dy))
+      scale(0.2)
+      rotate(var(--rotation));
+  }
+}
+
+/* 작은 화면 대응 */
+@media (max-width: 400px) {
+  .cube-stage {
+    transform: scale(0.8);
+  }
+
+  .message {
+    margin-top: 15px;
+  }
+}
+</style>
 </head>
 
 <body>
-  <div class="scene">
-    <div class="spotlight"></div>
+<div class="scene">
 
-    <div class="container">
-      <button class="lucky-block" id="block" aria-label="럭키블럭 열기">
-        ?
-      </button>
+  <div class="spotlight"></div>
 
-      <div class="message" id="message">
-        TAP TO OPEN
+  <div class="container">
+    <div class="cube-stage" id="cubeStage">
+
+      <div class="cube" id="cube">
+        <div class="cube-body" id="cubeBody">
+
+          <div class="face front">?</div>
+          <div class="face back"></div>
+          <div class="face right"></div>
+          <div class="face left"></div>
+          <div class="face top"></div>
+          <div class="face bottom"></div>
+
+          <!-- 12개 모서리 막대 -->
+          <div class="edge edge-v v-fl"></div>
+          <div class="edge edge-v v-fr"></div>
+          <div class="edge edge-v v-bl"></div>
+          <div class="edge edge-v v-br"></div>
+
+          <div class="edge edge-h h-ft"></div>
+          <div class="edge edge-h h-fb"></div>
+          <div class="edge edge-h h-bt"></div>
+          <div class="edge edge-h h-bb"></div>
+
+          <div class="edge edge-side s-rt"></div>
+          <div class="edge edge-side s-rb"></div>
+          <div class="edge edge-side s-lt"></div>
+          <div class="edge edge-side s-lb"></div>
+
+        </div>
       </div>
     </div>
 
-    <div class="particles" id="particles"></div>
+    <div class="message" id="message">
+      TAP TO OPEN
+    </div>
   </div>
 
-  <script>
-    // 무작위 음악 URL 목록
-    const urls = [
-      "https://www.youtube.com/watch?v=_7ZNW-Pp5n4&list=RD_7ZNW-Pp5n4&start_radio=1",
-      "https://www.youtube.com/watch?v=3j1kAKPH9ec",
-      "https://www.youtube.com/watch?v=CbRNdhyE6Ms",
-      "https://www.youtube.com/watch?v=N-2cEUS8BBs",
-      "https://www.youtube.com/watch?v=92sWSV-sCAs",
-      "https://www.youtube.com/watch?v=B-Ybr2nzk1o",
-      "https://www.youtube.com/watch?v=G0SjGPVnLWc&list=RDG0SjGPVnLWc&start_radio=1",
-      "https://www.youtube.com/watch?v=bLlAlA5qh5c",
-      "https://www.youtube.com/watch?v=WRxasvQ1els",
-      "https://www.youtube.com/watch?v=36U0l50jRAQ",
-      "https://www.youtube.com/watch?v=-XdmBcuba2U",
-      "https://www.youtube.com/watch?v=Wr4A91QDk6U&list=RDWr4A91QDk6U&start_radio=1",
-      "https://www.youtube.com/watch?v=-cIhS9rnSJA&list=PL8HYZph1OSqM0-IoCe5_eWaSi5_aqQhwo",
-      "https://www.youtube.com/watch?v=QPIUwN-K0CU&list=PL8HYZph1OSqM0-IoCe5_eWaSi5_aqQhwo&index=8",
-      "https://www.youtube.com/watch?v=QCpMLaZ1CpU&list=PL8HYZph1OSqM0-IoCe5_eWaSi5_aqQhwo&index=11",
-      "https://www.youtube.com/watch?v=REaXB-8A5OM&list=PL8HYZph1OSqM0-IoCe5_eWaSi5_aqQhwo&index=7",
-      "https://www.youtube.com/watch?v=7HSLjmtEsQo&list=PL8HYZph1OSqM0-IoCe5_eWaSi5_aqQhwo&index=4",
-      "https://www.youtube.com/watch?v=W96c4yUEvTY&list=PL8HYZph1OSqM0-IoCe5_eWaSi5_aqQhwo&index=5",
-      "https://www.youtube.com/watch?v=4ULfRlKW9Ww&list=PL8HYZph1OSqM0-IoCe5_eWaSi5_aqQhwo&index=14",
-      "https://www.youtube.com/watch?v=lfSHkYnnHhA&list=RDlfSHkYnnHhA&start_radio=1",
-      "https://www.youtube.com/watch?v=3JT1-YnaKvI&list=RD3JT1-YnaKvI&start_radio=1",
-      "https://youtu.be/DoQ83vkhLVM?si=BVHfp56Pl42clbHJ",
-      "https://www.youtube.com/watch?v=HuVvXtrrIqU&list=RDHuVvXtrrIqU&start_radio=1",
-      "https://www.youtube.com/watch?v=-dWcaVYZGHo&list=RD-dWcaVYZGHo&start_radio=1",
-      "https://www.youtube.com/watch?v=JxT8tfCaFxs&list=RDJxT8tfCaFxs&start_radio=1",
-      "https://www.youtube.com/watch?v=X48l4D_vaPc&list=RDX48l4D_vaPc&start_radio=1"
+  <div class="particles" id="particles"></div>
+
+</div>
+
+<script>
+const urls = [
+  "https://www.youtube.com/watch?v=_7ZNW-Pp5n4&list=RD_7ZNW-Pp5n4&start_radio=1",
+  "https://www.youtube.com/watch?v=3j1kAKPH9ec",
+  "https://www.youtube.com/watch?v=CbRNdhyE6Ms",
+  "https://www.youtube.com/watch?v=N-2cEUS8BBs",
+  "https://www.youtube.com/watch?v=92sWSV-sCAs",
+  "https://www.youtube.com/watch?v=B-Ybr2nzk1o",
+  "https://www.youtube.com/watch?v=G0SjGPVnLWc&list=RDG0SjGPVnLWc&start_radio=1",
+  "https://www.youtube.com/watch?v=bLlAlA5qh5c",
+  "https://www.youtube.com/watch?v=WRxasvQ1els",
+  "https://www.youtube.com/watch?v=36U0l50jRAQ",
+  "https://www.youtube.com/watch?v=-XdmBcuba2U",
+  "https://www.youtube.com/watch?v=Wr4A91QDk6U&list=RDWr4A91QDk6U&start_radio=1",
+  "https://www.youtube.com/watch?v=-cIhS9rnSJA&list=PL8HYZph1OSqM0-IoCe5_eWaSi5_aqQhwo",
+  "https://www.youtube.com/watch?v=QPIUwN-K0CU&list=PL8HYZph1OSqM0-IoCe5_eWaSi5_aqQhwo&index=8",
+  "https://www.youtube.com/watch?v=QCpMLaZ1CpU&list=PL8HYZph1OSqM0-IoCe5_eWaSi5_aqQhwo&index=11",
+  "https://www.youtube.com/watch?v=REaXB-8A5OM&list=PL8HYZph1OSqM0-IoCe5_eWaSi5_aqQhwo&index=7",
+  "https://www.youtube.com/watch?v=7HSLjmtEsQo&list=PL8HYZph1OSqM0-IoCe5_eWaSi5_aqQhwo&index=4",
+  "https://www.youtube.com/watch?v=W96c4yUEvTY&list=PL8HYZph1OSqM0-IoCe5_eWaSi5_aqQhwo&index=5",
+  "https://www.youtube.com/watch?v=4ULfRlKW9Ww&list=PL8HYZph1OSqM0-IoCe5_eWaSi5_aqQhwo&index=14",
+  "https://www.youtube.com/watch?v=lfSHkYnnHhA&list=RDlfSHkYnnHhA&start_radio=1",
+  "https://www.youtube.com/watch?v=3JT1-YnaKvI&list=RD3JT1-YnaKvI&start_radio=1",
+  "https://youtu.be/DoQ83vkhLVM?si=BVHfp56Pl42clbHJ",
+  "https://www.youtube.com/watch?v=HuVvXtrrIqU&list=RDHuVvXtrrIqU&start_radio=1",
+  "https://www.youtube.com/watch?v=-dWcaVYZGHo&list=RD-dWcaVYZGHo&start_radio=1",
+  "https://www.youtube.com/watch?v=JxT8tfCaFxs&list=RDJxT8tfCaFxs&start_radio=1",
+  "https://www.youtube.com/watch?v=X48l4D_vaPc&list=RDX48l4D_vaPc&start_radio=1"
+];
+
+const cube = document.getElementById("cube");
+const cubeBody = document.getElementById("cubeBody");
+const cubeStage = document.getElementById("cubeStage");
+const message = document.getElementById("message");
+const particles = document.getElementById("particles");
+
+let clickCount = 0;
+let isExploding = false;
+
+const randomURL = urls[
+  Math.floor(Math.random() * urls.length)
+];
+
+function vibrate(pattern) {
+  if (navigator.vibrate) {
+    navigator.vibrate(pattern);
+  }
+}
+
+function playShake(className) {
+  cubeBody.classList.remove("shake1", "shake2", "rapid");
+  void cubeBody.offsetWidth;
+  cubeBody.classList.add(className);
+}
+
+cube.addEventListener("click", () => {
+  if (isExploding) return;
+
+  clickCount++;
+
+  if (clickCount === 1) {
+    cube.classList.add("front-facing");
+
+    playShake("shake1");
+
+    message.textContent = "LUCKY...?";
+
+    vibrate(40);
+
+  } else if (clickCount === 2) {
+    playShake("shake2");
+
+    message.textContent = "ALMOST THERE!";
+
+    vibrate(70);
+
+  } else {
+    isExploding = true;
+
+    message.textContent = "LUCKY!!!";
+
+    playShake("rapid");
+
+    vibrate([80, 35, 80, 35, 150]);
+
+    // 빠른 진동이 끝나면 폭발 시작
+    setTimeout(() => {
+      createParticles();
+
+      cubeStage.classList.add("exploding");
+
+      // 폭발 시작 후 0.5초 뒤 이동
+      setTimeout(() => {
+        window.location.href = randomURL;
+      }, 500);
+
+    }, 350);
+  }
+});
+
+function createParticles() {
+  const colors = [
+    "#ff3838",
+    "#ffb800",
+    "#fff000",
+    "#36d1ff",
+    "#a64dff",
+    "#ff66c4",
+    "#ffffff",
+    "#53e36b"
+  ];
+
+  for (let i = 0; i < 120; i++) {
+    const particle = document.createElement("span");
+
+    particle.className = "particle";
+
+    const angle = Math.random() * Math.PI * 2;
+    const distance = 180 + Math.random() * 500;
+
+    const dx = Math.cos(angle) * distance;
+    const dy = Math.sin(angle) * distance;
+
+    const size = 5 + Math.random() * 11;
+
+    const color = colors[
+      Math.floor(Math.random() * colors.length)
     ];
 
-    const block = document.getElementById("block");
-    const message = document.getElementById("message");
-    const particles = document.getElementById("particles");
+    const rotation = Math.random() * 1000 - 500;
+    const shape = Math.random() > 0.5 ? "50%" : "2px";
 
-    let clickCount = 0;
-    let isExploding = false;
+    particle.style.setProperty("--dx", `${dx}px`);
+    particle.style.setProperty("--dy", `${dy}px`);
+    particle.style.setProperty("--size", `${size}px`);
+    particle.style.setProperty("--color", color);
+    particle.style.setProperty("--rotation", `${rotation}deg`);
+    particle.style.setProperty("--shape", shape);
 
-    // 목적지 미리 선택
-    const randomURL = urls[
-      Math.floor(Math.random() * urls.length)
-    ];
+    particles.appendChild(particle);
+  }
+}
+</script>
 
-    // 클릭 이벤트
-    block.addEventListener("click", () => {
-      if (isExploding) return;
-
-      clickCount++;
-
-      if (clickCount < 3) {
-        block.classList.remove("hit");
-
-        // 애니메이션 재시작
-        void block.offsetWidth;
-
-        block.classList.add("hit");
-
-        message.textContent =
-          clickCount === 1 ? "LUCKY...?" : "ALMOST THERE!";
-
-        if (navigator.vibrate) {
-          navigator.vibrate(40);
-        }
-
-      } else {
-        // 세 번째 클릭: 폭발
-        isExploding = true;
-
-        message.textContent = "LUCKY!!!";
-
-        // 모바일 진동
-        if (navigator.vibrate) {
-          navigator.vibrate([100, 50, 200]);
-        }
-
-        // 폭죽 파티클 생성
-        createParticles();
-
-        // 블럭 확대 및 폭발
-        block.classList.add("exploding");
-
-        // 0.6초 후 이동
-        setTimeout(() => {
-          window.location.href = randomURL;
-        }, 600);
-      }
-    });
-
-    // 폭죽 파티클 생성
-    function createParticles() {
-      const colors = [
-        "#ff3838",
-        "#ffb800",
-        "#fff000",
-        "#36d1ff",
-        "#a64dff",
-        "#ff66c4",
-        "#ffffff",
-        "#53e36b"
-      ];
-
-      const particleCount = 85;
-
-      for (let i = 0; i < particleCount; i++) {
-        const particle = document.createElement("span");
-
-        particle.className = "particle";
-
-        const angle = Math.random() * Math.PI * 2;
-        const distance = 180 + Math.random() * 500;
-
-        const dx = Math.cos(angle) * distance;
-        const dy = Math.sin(angle) * distance;
-
-        const size = 5 + Math.random() * 11;
-        const color = colors[
-          Math.floor(Math.random() * colors.length)
-        ];
-
-        const rotation = Math.random() * 1000 - 500;
-        const shape = Math.random() > 0.5 ? "50%" : "2px";
-
-        particle.style.setProperty("--dx", `${dx}px`);
-        particle.style.setProperty("--dy", `${dy}px`);
-        particle.style.setProperty("--size", `${size}px`);
-        particle.style.setProperty("--color", color);
-        particle.style.setProperty("--rotation", `${rotation}deg`);
-        particle.style.setProperty("--shape", shape);
-
-        particles.appendChild(particle);
-      }
-    }
-  </script>
 </body>
 </html>
